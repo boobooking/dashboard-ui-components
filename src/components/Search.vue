@@ -14,10 +14,14 @@
                 <!-- Ластик рядом с <label>, а не внутри: браузер собирает имя
                      поля из всего текста <label>, и подпись ластика «Очистить»
                      стала бы именем поля. -->
+                <!-- Ожидающий changed снимаем по click: clicked приходит только
+                     после анимации крестика, и за это время ушёл бы запрос
+                     со стираемым текстом. -->
                 <cross-button
                     v-show="inputNeedsEraser"
                     ref="eraser"
                     size="small"
+                    @click="cancelCommit"
                     @clicked="clearInput"
                     class="bb:absolute bb:right-0 bb:top-0 bb:pr-2 bb:h-full"
                 />
@@ -29,6 +33,8 @@
 <script>
 import ElementHeader from "./ElementHeader.vue";
 import CrossButton from "./CrossButton.vue";
+
+const DEBOUNCE_MS = 300;
 
 export default {
     components: {
@@ -63,6 +69,15 @@ export default {
         };
     },
 
+    created() {
+        // Нереактивное поле: таймер в шаблоне не нужен.
+        this.debounceTimer = null;
+    },
+
+    beforeUnmount() {
+        this.cancelCommit();
+    },
+
     computed: {
         inputNeedsEraser() {
             return this.search.length > 0
@@ -74,7 +89,16 @@ export default {
         // вернул бы его обратно эхом, а changed запустил бы лишний перезапрос.
         // null и undefined — как пустая строка: родитель мог сбросить значение в null.
         modelValue(value) {
-            this.search = value ?? ''
+            const text = value ?? ''
+
+            // Эхо своего v-model: паузу не трогаем.
+            if (text === this.search) {
+                return
+            }
+
+            // Набранного текста уже нет — отправлять по нему нечего.
+            this.cancelCommit()
+            this.search = text
         },
     },
 
@@ -92,10 +116,21 @@ export default {
         clearInput() {
             this.moveFocusFromEraser()
             this.search = ''
-            this.startSearch()
+            this.$emit('update:modelValue', this.search);
+            this.commit()
         },
+        // Значение родитель получает сразу, а changed — после паузы в наборе:
+        // страница по нему перезапрашивает выдачу.
         startSearch() {
             this.$emit('update:modelValue', this.search);
+            this.cancelCommit();
+            this.debounceTimer = setTimeout(() => this.commit(), DEBOUNCE_MS);
+        },
+        cancelCommit() {
+            clearTimeout(this.debounceTimer);
+        },
+        commit() {
+            this.cancelCommit();
             this.$emit('changed');
         }
     },

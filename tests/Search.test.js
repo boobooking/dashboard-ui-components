@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { h } from 'vue'
 import Search from '../src/components/Search.vue'
@@ -7,6 +7,9 @@ import Search from '../src/components/Search.vue'
 enableAutoUnmount(afterEach)
 
 describe('Search', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
     it('показывает значение, которое родитель задал после монтирования', async () => {
         const wrapper = mount(Search, { props: { header: 'Поиск', modelValue: 'евро' } })
 
@@ -46,6 +49,11 @@ describe('Search', () => {
         expect(wrapper.vm.query).toBe('евро')
         expect(search.get('input').element.value).toBe('евро')
         expect(search.emitted('update:modelValue')).toEqual([['евро']])
+        expect(search.emitted('changed')).toBeUndefined()
+
+        vi.advanceTimersByTime(300)
+
+        expect(search.emitted('update:modelValue')).toEqual([['евро']])
         expect(search.emitted('changed')).toHaveLength(1)
     })
 
@@ -63,6 +71,78 @@ describe('Search', () => {
 
         expect(errors).toEqual([])
         expect(wrapper.get('input').element.value).toBe('')
+    })
+})
+
+describe('Search: пауза перед changed', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    it('быстрый набор: значение — на каждый ввод, changed — один, через 300 мс после последнего', async () => {
+        const wrapper = mount(Search, { props: { header: 'Поиск' } })
+        const input = wrapper.get('input')
+
+        await input.setValue('е')
+        vi.advanceTimersByTime(200)
+        await input.setValue('ев')
+        vi.advanceTimersByTime(200)
+        await input.setValue('евр')
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([['е'], ['ев'], ['евр']])
+
+        vi.advanceTimersByTime(299)
+        expect(wrapper.emitted('changed')).toBeUndefined()
+
+        vi.advanceTimersByTime(1)
+        expect(wrapper.emitted('changed')).toHaveLength(1)
+
+        vi.advanceTimersByTime(300)
+        expect(wrapper.emitted('changed')).toHaveLength(1)
+    })
+
+    it('клик по ластику снимает ожидающий changed до конца анимации', async () => {
+        const events = []
+        const wrapper = mount(Search, {
+            props: {
+                header: 'Поиск',
+                'onUpdate:modelValue': (value) => events.push(['update:modelValue', value]),
+                onChanged: () => events.push(['changed']),
+            },
+            attachTo: document.body,
+        })
+        await wrapper.get('input').setValue('евро')
+        vi.advanceTimersByTime(220)
+
+        const eraser = wrapper.get('button')
+        await eraser.trigger('click')
+        vi.advanceTimersByTime(80)
+        expect(events).toEqual([['update:modelValue', 'евро']])
+
+        eraser.element.getAnimations().forEach((animation) => animation.finish())
+        await vi.advanceTimersByTimeAsync(300)
+        expect(events).toEqual([['update:modelValue', 'евро'], ['update:modelValue', ''], ['changed']])
+    })
+
+    it('другое значение от родителя снимает ожидающий changed', async () => {
+        const wrapper = mount(Search, { props: { header: 'Поиск' } })
+
+        await wrapper.get('input').setValue('евро')
+        await wrapper.setProps({ modelValue: 'доллар' })
+        vi.advanceTimersByTime(300)
+
+        expect(wrapper.get('input').element.value).toBe('доллар')
+        expect(wrapper.emitted('changed')).toBeUndefined()
+    })
+
+    it('размонтирование снимает таймер', async () => {
+        const timersBefore = vi.getTimerCount()
+        const wrapper = mount(Search, { props: { header: 'Поиск' } })
+
+        await wrapper.get('input').setValue('евро')
+        expect(vi.getTimerCount()).toBe(timersBefore + 1)
+
+        wrapper.unmount()
+        expect(vi.getTimerCount()).toBe(timersBefore)
     })
 })
 
