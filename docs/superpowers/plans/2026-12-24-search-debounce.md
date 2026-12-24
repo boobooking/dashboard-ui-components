@@ -17,8 +17,8 @@
 **Files:** `tests/Search.test.js`, `src/components/Search.vue`.
 
 - [ ] **Step 1: Тесты** по спеке §6, новый `describe('Search: пауза перед changed')` с `vi.useFakeTimers()` в `beforeEach` и `vi.useRealTimers()` в `afterEach`. Существующий тест «при вводе под v-model родителя шлёт по одному событию без эха» переводится на эти же таймеры: сразу после ввода `changed` нет, после `vi.advanceTimersByTime(300)` — один.
-- [ ] **Step 2: RED.** `npx vitest run --dir tests Search` — новые тесты набора падают, потому что `changed` приходит сразу.
-- [ ] **Step 3: Исправление** в `Search.vue`:
+- [ ] **Step 2: RED.** `npx vitest run --dir tests Search` — новые тесты набора падают, потому что `changed` приходит сразу. Тест размонтирования проверяется отдельно: без `beforeUnmount` он обязан падать.
+- [ ] **Step 3: Исправление** в `Search.vue`. В шаблоне у `cross-button` рядом с `@clicked="clearInput"` — `@click="cancelCommit"`: `clicked` приходит после анимации крестика, а снять ожидающий `changed` нужно в момент клика. В скрипте:
 
 ```js
 const DEBOUNCE_MS = 300;
@@ -29,7 +29,7 @@ created() {
 },
 
 beforeUnmount() {
-    clearTimeout(this.debounceTimer);
+    this.cancelCommit();
 },
 
 watch: {
@@ -43,7 +43,7 @@ watch: {
         }
 
         // Набранного текста уже нет — отправлять по нему нечего.
-        clearTimeout(this.debounceTimer)
+        this.cancelCommit()
         this.search = text
     },
 },
@@ -59,11 +59,14 @@ methods: {
     // страница по нему перезапрашивает выдачу.
     startSearch() {
         this.$emit('update:modelValue', this.search);
-        clearTimeout(this.debounceTimer);
+        this.cancelCommit();
         this.debounceTimer = setTimeout(() => this.commit(), DEBOUNCE_MS);
     },
-    commit() {
+    cancelCommit() {
         clearTimeout(this.debounceTimer);
+    },
+    commit() {
+        this.cancelCommit();
         this.$emit('changed');
     },
 },
