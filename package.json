@@ -1,6 +1,6 @@
 {
     "name": "@boobooking/dashboard-ui-components",
-    "version": "0.26.2",
+    "version": "0.26.3",
     "description": "Компоненты дашборда на Vue 3",
     "keywords": [
         "vue",
