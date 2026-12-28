@@ -420,6 +420,11 @@ function itemButtons(wrapper) {
     return panelOf(wrapper).findAll('button').filter((button) => !button.find(CROSS_PATH).exists())
 }
 
+// Строки текста пункта: name и, если есть, secondary. Первый span кнопки — место галочки.
+function linesOf(button) {
+    return button.findAll(':scope > span:last-child > span').map((line) => line.text())
+}
+
 describe('SelectMultiple: выбор нескольких пунктов', () => {
     it('клик добавляет id в конец', async () => {
         const modelValue = ['c']
@@ -1306,5 +1311,39 @@ describe('SelectMultiple: describedBy', () => {
 
     it('без него атрибута нет', () => {
         expect(triggerOf(mountCore({ items })).attributes('aria-describedby')).toBeUndefined()
+    })
+})
+
+describe('вторая строка пункта', () => {
+    it.each([
+        { name: 'строка', secondary: 'декабрь, 2026', expected: ['Альфа', 'декабрь, 2026'] },
+        { name: 'число', secondary: 5, expected: ['Альфа', '5'] },
+        { name: 'ноль', secondary: 0, expected: ['Альфа', '0'] },
+        { name: 'пустая строка', secondary: '', expected: ['Альфа'] },
+        { name: 'null', secondary: null, expected: ['Альфа'] },
+        { name: 'undefined', secondary: undefined, expected: ['Альфа'] },
+    ])('secondary — $name', async ({ secondary, expected }) => {
+        const wrapper = mountSelect({ items: [{ id: 'a', name: 'Альфа', secondary }] })
+        await open(wrapper)
+
+        expect(linesOf(itemButtons(wrapper)[0])).toEqual(expected)
+    })
+
+    it('на кнопке списка только name', () => {
+        const wrapper = mountSelect({ items: [{ id: 'a', name: 'Альфа', secondary: 'декабрь, 2026' }], modelValue: ['a'] })
+
+        expect(triggerOf(wrapper).text()).toBe('Альфа')
+    })
+
+    it('несколько выбранных пунктов с secondary — счётчик', () => {
+        const wrapper = mountSelect({
+            items: [
+                { id: 'a', name: 'Альфа', secondary: 'декабрь, 2026' },
+                { id: 'b', name: 'Бета', secondary: 'январь, 2027' },
+            ],
+            modelValue: ['a', 'b'],
+        })
+
+        expect(triggerOf(wrapper).text()).toBe('Выбрано: 2')
     })
 })

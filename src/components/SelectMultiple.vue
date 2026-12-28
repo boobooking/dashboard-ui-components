@@ -32,6 +32,7 @@
                 <list-element
                     v-for="item in visibleItems"
                     :name="itemName(item)"
+                    :secondary="itemSecondary(item)"
                     :key="item.id"
                     :is-checked="selectedIds.includes(item.id)"
                     :aria-pressed="selectedIds.includes(item.id)"

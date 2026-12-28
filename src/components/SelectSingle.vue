@@ -33,6 +33,7 @@
                 <list-element
                     v-for="item in visibleItems"
                     :name="itemName(item)"
+                    :secondary="itemSecondary(item)"
                     :key="item.id"
                     :is-checked="item.id === modelValue"
                     @clicked="itemClicked(item)"

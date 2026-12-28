@@ -15,7 +15,12 @@
                 />
             </svg>
         </span>
-        <span class="bb:flex bb:h-9 bb:justify-center bb:items-center bb:pr-6 bb:whitespace-nowrap bb:select-none bb:pointer-events-none bb:cursor-default" v-text="name" />
+        <!-- Высоту пункта дают отступы и строки по 20px: 36px с одной строкой,
+             56px с двумя. h-5 держит место пустого name. -->
+        <span class="bb:flex bb:flex-col bb:items-start bb:py-2 bb:pr-6 bb:leading-5 bb:whitespace-nowrap bb:select-none bb:pointer-events-none bb:cursor-default">
+            <span class="bb:h-5" v-text="name" />
+            <span v-if="secondary !== ''" class="bb:h-5 bb:text-gray-600 bb:text-[calc(1em-2px)]" v-text="secondary" />
+        </span>
     </button>
 </template>
 
@@ -28,6 +33,11 @@ export default {
         },
         name: {
             type: String,
+        },
+        // Вторая строка: серая, на 2px меньше name. Пустая — строки нет.
+        secondary: {
+            type: String,
+            default: "",
         },
     },
 

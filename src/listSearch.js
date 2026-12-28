@@ -55,6 +55,11 @@ export const withListSearch = {
             return String(item.name ?? '')
         },
 
+        // Вторая строка пункта строкой, как itemName; пустая — строки нет.
+        itemSecondary(item) {
+            return String(item.secondary ?? '')
+        },
+
         // Кнопки пунктов в порядке visibleItems: корень ListElement — кнопка,
         // и прямые потомки списка — только они. Без совпадений списка нет.
         itemElements() {
