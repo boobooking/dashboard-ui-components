@@ -67,7 +67,7 @@ for (const file of pages) {
             test('вторая строка серая, меньше и вровень с основной', async ({ page }) => {
                 const lines = itemLines(listItems(page).first())
                 await expect(lines).toHaveCount(2)
-                await expectColor(lines.nth(1), 'color', 'gray-600')
+                await expectColor(lines.nth(1), 'color', 'gray-400')
 
                 const sizes = [await fontSize(lines.nth(0)), await fontSize(lines.nth(1))]
                 expect(sizes[0] - sizes[1]).toBeCloseTo(2, 2)

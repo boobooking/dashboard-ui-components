@@ -19,7 +19,7 @@
              56px с двумя. h-5 держит место пустого name. -->
         <span class="bb:flex bb:flex-col bb:items-start bb:py-2 bb:pr-6 bb:leading-5 bb:whitespace-nowrap bb:select-none bb:pointer-events-none bb:cursor-default">
             <span class="bb:h-5" v-text="name" />
-            <span v-if="secondary !== ''" class="bb:h-5 bb:text-gray-600 bb:text-[calc(1em-2px)]" v-text="secondary" />
+            <span v-if="secondary !== ''" class="bb:h-5 bb:text-gray-400 bb:text-[calc(1em-2px)]" v-text="secondary" />
         </span>
     </button>
 </template>
