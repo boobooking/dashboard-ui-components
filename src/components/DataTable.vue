@@ -89,7 +89,7 @@
                                     ></div>
                                     <div
                                         v-if="column.secondary !== null && textOf(column.secondary, row) !== ''"
-                                        class="bb:text-gray-400"
+                                        class="bb:text-gray-600"
                                         v-text="textOf(column.secondary, row)"
                                     ></div>
                                 </slot>

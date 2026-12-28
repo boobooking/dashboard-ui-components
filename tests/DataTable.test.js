@@ -91,7 +91,7 @@ describe('DataTable: ячейки', () => {
         expect(phone.get('div').text()).toBe('+79990000001')
         expect(phone.get('div').classes()).toContain('bb:text-gray-900')
         expect(vendor.findAll('div').map((div) => div.text())).toEqual(['Сбер', 'Карта'])
-        expect(vendor.findAll('div')[1].classes()).toContain('bb:text-gray-400')
+        expect(vendor.findAll('div')[1].classes()).toContain('bb:text-gray-600')
         expect(amount.get('div').classes()).toContain('bb:text-gray-400')
     })
 
