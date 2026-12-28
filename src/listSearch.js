@@ -32,8 +32,9 @@ export const withListSearch = {
     },
 
     computed: {
-        // Фильтр поиска: имя пункта содержит запрос без учёта регистра,
-        // запрос обрезан по краям. Пустой запрос — все пункты. Без поиска
+        // Фильтр поиска: имя пункта или его вторая строка содержит запрос
+        // без учёта регистра, запрос обрезан по краям. Строки не склеиваются:
+        // запрос на их стыке ничего не находит. Пустой запрос — все пункты. Без поиска
         // запрос не действует: он мог остаться от поля, которое убрали
         // при открытом списке.
         visibleItems() {
@@ -43,7 +44,10 @@ export const withListSearch = {
                 return this.itemList
             }
 
-            return this.itemList.filter((item) => this.itemName(item).toLowerCase().includes(query))
+            return this.itemList.filter((item) => (
+                this.itemName(item).toLowerCase().includes(query)
+                || this.itemSecondary(item).toLowerCase().includes(query)
+            ))
         },
     },
 

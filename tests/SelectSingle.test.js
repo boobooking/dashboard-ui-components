@@ -1125,3 +1125,45 @@ describe('вторая строка пункта', () => {
         expect(triggerOf(wrapper).text()).toBe('Альфа')
     })
 })
+
+describe('поиск по обеим строкам пункта', () => {
+    const searchItems = [
+        { id: 'a', name: 'Альфа', secondary: 'декабрь' },
+        { id: 'b', name: 'Бета', secondary: 'январь' },
+        { id: 'c', name: 'Декабрист' },
+    ]
+
+    async function search(wrapper, query) {
+        await open(wrapper)
+        await panelOf(wrapper).get('input').setValue(query)
+    }
+
+    it.each([
+        { query: 'бета', expected: ['Бета'] },
+        { query: ' ЯНВ ', expected: ['Бета'] },
+        { query: 'декабр', expected: ['Альфа', 'Декабрист'] },
+        { query: 'альфа декабрь', expected: [] },
+        { query: 'альфадекабрь', expected: [] },
+    ])('поиск «$query»', async ({ query, expected }) => {
+        const wrapper = mountCore({ withSearch: true, items: searchItems })
+        await search(wrapper, query)
+
+        expect(itemButtons(wrapper).map((button) => linesOf(button)[0])).toEqual(expected)
+    })
+
+    it('пункт, найденный по второй строке, выбирается', async () => {
+        const wrapper = mountCore({
+            withSearch: true,
+            items: searchItems,
+            'onUpdate:modelValue': (value) => wrapper.setProps({ modelValue: value }),
+        })
+        await search(wrapper, 'янв')
+
+        expect(itemButtons(wrapper)).toHaveLength(1)
+
+        await itemButtons(wrapper)[0].trigger('click')
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([['b']])
+        expect(triggerOf(wrapper).text()).toBe('Бета')
+    })
+})
