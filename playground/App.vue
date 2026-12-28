@@ -149,6 +149,15 @@
             <select-multiple-filter header="Мероприятие" :items="eventItems" v-model="events" with-search/>
         </section>
 
+        <!-- Пункты с secondary и без него в одном списке; самая широкая строка — вторая. -->
+        <section>
+            <h2>Вторая строка пункта</h2>
+            <select-multiple-filter header="Группа рассылки" :items="secondaryItems" v-model="secondaryGroups" with-search/>
+            <div class="demo-form demo-gap">
+                <select-single-form label="Группа в форме" :items="secondaryItems" v-model="secondaryGroup"/>
+            </div>
+        </section>
+
         <!-- Значения всех примеров — в строке под ними, там же счётчик changed перевода.
              Тот же перевод показывает смену числа знаков, а единственная XOF — самую
              длинную метку в блоке валюты. -->
@@ -831,6 +840,13 @@ export default {
             brands: [],
             brandCommits: 0,
             events: [],
+            secondaryItems: [
+                { id: 'alfa', name: 'Альфа', secondary: 'Альфа Дебетовая 1000р, декабрь, 2026' },
+                { id: 'sber', name: 'Детская СберКарта 4' },
+                { id: 'pension', name: 'Перевод пенсии в Сбер', secondary: 'декабрь, 2026' },
+            ],
+            secondaryGroups: [],
+            secondaryGroup: null,
             formCurrency: null,
             filterCurrency: null,
             transfer: { amount: 123456, currency: 'USD' },
