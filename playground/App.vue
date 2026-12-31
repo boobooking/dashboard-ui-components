@@ -546,7 +546,7 @@
                  Крестик ведёт на fallback-url, переход виден в строке
                  «Последний переход». -->
             <page-card class="page-card-demo" fallback-url="#page-card">
-                <h3 class="page-card-demo-heading">Длинный заголовок карточки: на узком экране он переносится и не заходит под крестик</h3>
+                <h3 class="page-card-demo-heading">Длинный заголовок карточки: на узком экране он переносится, а крестик стоит снаружи</h3>
                 <form-input v-model="pageCardTitle" label="Название" class="page-card-demo-field"/>
             </page-card>
             <!-- Уведомление в слоте карточки: при 1440×900 и верхе карточки на

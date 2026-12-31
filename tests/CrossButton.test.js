@@ -123,7 +123,7 @@ describe('CrossButton у тех, кто его использует', () => {
             name: 'PageCard — крестик',
             mount: () => mount(PageCard, { props: { fallbackUrl: '/list' } }),
             icon: ['bb:w-8', 'bb:h-8'],
-            place: ['bb:absolute', 'bb:top-0', 'bb:right-0', 'bb:w-8', 'bb:h-8'],
+            place: ['bb:absolute', 'bb:top-0', 'bb:left-full', 'bb:w-8', 'bb:h-8'],
         },
         {
             name: 'Search — ластик',

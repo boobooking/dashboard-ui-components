@@ -1,42 +1,28 @@
 <template>
     <div
-        class="bb:box-border bb:relative bb:my-6 bb:mx-auto bb:bg-white bb:shadow-xl bb:rounded-lg"
+        class="bb:box-border bb:relative bb:w-[calc(100%-6rem)] bb:my-6 bb:mx-auto bb:bg-white bb:shadow-xl bb:rounded-lg"
         :class="[
             {
                 'bb:max-w-xl': resolvedWidth === 'xl',
                 'bb:max-w-4xl': resolvedWidth === '4xl',
                 'bb:max-w-7xl': resolvedWidth === '7xl',
             },
-            canClose
-                ? {
-                    'bb:[--bb-closer-space:3.5rem] bb:md:[--bb-closer-space:0px]': resolvedWidth === 'xl',
-                    'bb:[--bb-closer-space:3.5rem] bb:lg:[--bb-closer-space:0px]': resolvedWidth === '4xl',
-                    'bb:[--bb-closer-space:3.5rem] bb:2xl:[--bb-closer-space:0px]': resolvedWidth === '7xl',
-                }
-                : 'bb:[--bb-closer-space:0px]',
             $attrs.class,
         ]"
         :style="$attrs.style"
         v-bind="{ ...forwardedAttrs() }"
     >
-        <!-- Место под крестик для заголовка страницы: --bb-closer-space — 3.5rem,
-             пока крестик в углу (ниже порога ширины), 0 — когда он снаружи или
-             его нет. -->
+        <!-- По бокам карточка всегда оставляет по 3rem — 1rem зазора и 2rem
+             крестика, даже когда крестика нет. Он снаружи на любой ширине
+             окна, и вёрстка содержимого от него не зависит. -->
         <slot :close="close"></slot>
 
-        <!-- После слота: в углу карточки крестик рисуется поверх содержимого.
-             Доступное имя — скрытая подпись в слоте CrossButton.
-             Порог, от которого крестик снаружи, зависит от ширины: снаружи
-             нужно 1rem зазора и 2rem крестика по обе стороны карточки. -->
+        <!-- После слота: в порядке табуляции крестик идёт за содержимым.
+             Доступное имя — скрытая подпись в слоте CrossButton. -->
         <cross-button
             v-if="canClose"
             size="large"
-            class="bb:absolute bb:top-0 bb:right-0 bb:mt-6 bb:mr-4 bb:w-8 bb:h-8"
-            :class="{
-                'bb:md:right-auto bb:md:left-full bb:md:mr-0 bb:md:ml-4': resolvedWidth === 'xl',
-                'bb:lg:right-auto bb:lg:left-full bb:lg:mr-0 bb:lg:ml-4': resolvedWidth === '4xl',
-                'bb:2xl:right-auto bb:2xl:left-full bb:2xl:mr-0 bb:2xl:ml-4': resolvedWidth === '7xl',
-            }"
+            class="bb:absolute bb:top-0 bb:left-full bb:mt-6 bb:ml-4 bb:w-8 bb:h-8"
             @clicked="close"
         >{{ texts.back }}</cross-button>
     </div>

@@ -114,7 +114,7 @@
 
 .page-card-demo-heading {
     margin: 0;
-    padding: 0 var(--bb-closer-space, 0px) 0 0;
+    padding: 0;
     font-size: 18px;
     line-height: 24px;
     font-weight: 500;

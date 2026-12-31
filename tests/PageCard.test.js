@@ -163,7 +163,7 @@ describe('PageCard: без адреса возврата', () => {
         await settle()
 
         expect(page.cross()).toBeUndefined()
-        expect(page.card().classes()).toContain('bb:[--bb-closer-space:0px]')
+        expect(page.card().classes()).toContain('bb:w-[calc(100%-6rem)]')
         page.card().vm.close()
         expect(page.navigate).not.toHaveBeenCalled()
         expect(page.warnings).toEqual([])
@@ -302,22 +302,21 @@ describe('PageCard: ключ окна', () => {
 
 describe('PageCard: карточка', () => {
     const widthCases = [
-        { width: undefined, card: 'bb:max-w-xl', closer: ['bb:md:right-auto', 'bb:md:left-full', 'bb:md:mr-0', 'bb:md:ml-4'], space: 'bb:md:[--bb-closer-space:0px]' },
-        { width: 'xl', card: 'bb:max-w-xl', closer: ['bb:md:right-auto', 'bb:md:left-full', 'bb:md:mr-0', 'bb:md:ml-4'], space: 'bb:md:[--bb-closer-space:0px]' },
-        { width: '4xl', card: 'bb:max-w-4xl', closer: ['bb:lg:right-auto', 'bb:lg:left-full', 'bb:lg:mr-0', 'bb:lg:ml-4'], space: 'bb:lg:[--bb-closer-space:0px]' },
-        { width: '7xl', card: 'bb:max-w-7xl', closer: ['bb:2xl:right-auto', 'bb:2xl:left-full', 'bb:2xl:mr-0', 'bb:2xl:ml-4'], space: 'bb:2xl:[--bb-closer-space:0px]' },
+        { width: undefined, card: 'bb:max-w-xl' },
+        { width: 'xl', card: 'bb:max-w-xl' },
+        { width: '4xl', card: 'bb:max-w-4xl' },
+        { width: '7xl', card: 'bb:max-w-7xl' },
     ]
 
     for (const testCase of widthCases) {
-        it(`ширина ${testCase.width ?? 'по умолчанию'}: классы карточки, крестика и места под него`, async () => {
+        it(`ширина ${testCase.width ?? 'по умолчанию'}: крестик снаружи карточки, место под него — по бокам`, async () => {
             const props = { fallbackUrl: '/list', ...(testCase.width === undefined ? {} : { width: testCase.width }) }
             const page = mountPage({ plugin: null, show: true, props })
             await settle()
 
             expect(page.card().classes()).toContain(testCase.card)
-            expect(page.card().classes()).toContain('bb:[--bb-closer-space:3.5rem]')
-            expect(page.card().classes()).toContain(testCase.space)
-            for (const name of testCase.closer) {
+            expect(page.card().classes()).toContain('bb:w-[calc(100%-6rem)]')
+            for (const name of ['bb:absolute', 'bb:top-0', 'bb:left-full', 'bb:ml-4']) {
                 expect(page.cross().classes()).toContain(name)
             }
             expect(page.warnings).toEqual([])
