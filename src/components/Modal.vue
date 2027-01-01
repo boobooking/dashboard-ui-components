@@ -1,8 +1,10 @@
 <template>
     <!-- Корень виден всегда: если прятать его вместе с isOpen, он успевает получить
          display none раньше, чем доиграют переходы оверлея и панели, а в скрытом
-         поддереве переходы не запускаются. Закрытым он не перехватывает клики. -->
-    <div class="bb-dashboard-ui bb:fixed bb:inset-0 bb:overflow-y-auto bb:z-20" :class="{ 'bb:pointer-events-none': !isOpen }">
+         поддереве переходы не запускаются. Закрытым он не перехватывает клики.
+         Отступ обнулён: margin от контейнера страницы, например space-y-4, сжал
+         бы корень, и у закрытой модалки появилась бы полоса прокрутки. -->
+    <div class="bb-dashboard-ui bb:fixed bb:inset-0 bb:m-0 bb:overflow-y-auto bb:z-20" :class="{ 'bb:pointer-events-none': !isOpen }">
         <div class="bb:min-h-screen bb:text-center">
             <!-- Overlay -->
             <transition
