@@ -14,18 +14,18 @@
                 </div>
                 <div class="bb:ml-4 bb:text-left">
                     <h3 class="bb:text-lg bb:leading-6 bb:font-medium bb:text-gray-900" :id="headingId">
-                        {{ confirmationHeading }}
+                        {{ shown.heading }}
                     </h3>
                     <!-- Слот — тело с разметкой страницы вместо абзаца confirmationText. -->
                     <div v-if="$slots.default" class="bb:mt-2 bb:text-sm bb:text-gray-500">
                         <slot/>
                     </div>
                     <div v-else class="bb:mt-2">
-                        <p class="bb:text-sm bb:text-gray-500">{{ confirmationText }}</p>
+                        <p class="bb:text-sm bb:text-gray-500">{{ shown.text }}</p>
                     </div>
                     <!-- Галочка согласия: пока она снята, действие недоступно. Метка
                          data-dialog-agreement включает её в круг фокуса модалки. -->
-                    <label v-if="agreementText" class="bb:mt-4 bb:flex bb:items-center">
+                    <label v-if="shown.agreementText" class="bb:mt-4 bb:flex bb:items-center">
                         <span class="bb:relative bb:flex bb:shrink-0">
                             <input
                                 v-model="agreed"
@@ -38,7 +38,7 @@
                                 <path d="M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z"/>
                             </svg>
                         </span>
-                        <span class="bb:ml-2 bb:text-sm bb:text-gray-900">{{ agreementText }}</span>
+                        <span class="bb:ml-2 bb:text-sm bb:text-gray-900">{{ shown.agreementText }}</span>
                     </label>
                 </div>
             </div>
@@ -46,7 +46,7 @@
         <div class="bb:bg-gray-50 bb:rounded-b-lg bb:px-6 bb:py-3 bb:flex bb:flex-row-reverse">
             <action-button
                 class="bb:ml-3"
-                :label="actionButtonText"
+                :label="shown.actionButtonText"
                 :color="actionColor"
                 :is-disabled="actionDisabled"
                 @click.prevent="$emit('actionConfirmed')"
@@ -55,7 +55,7 @@
                  открытия действие не выполнит. -->
             <action-button
                 class="bb:ml-3"
-                :label="cancelButtonText ?? texts.cancel"
+                :label="shown.cancelButtonText"
                 data-dialog-focus
                 @click.prevent="$emit('actionCanceled')"
             />
@@ -122,6 +122,10 @@ export default {
     data() {
         return {
             agreed: false,
+            // То, что рисует модалка: look открытой модалки. Закрываясь, она
+            // гаснет плавно, а страница часто сбрасывает текст вместе с isOpen,
+            // поэтому закрытая хранит вид, с которым её закрыли.
+            shown: null,
         };
     },
 
@@ -131,7 +135,17 @@ export default {
         isOpen(value) {
             if (value) {
                 this.agreed = false;
+                this.shown = this.look;
             }
+        },
+        // immediate: вид нужен и модалке, смонтированной закрытой.
+        look: {
+            immediate: true,
+            handler(look) {
+                if (this.isOpen || this.shown === null) {
+                    this.shown = look;
+                }
+            },
         },
     },
 
@@ -145,18 +159,30 @@ export default {
     },
 
     computed: {
+        // Вид, который просит страница прямо сейчас.
+        look() {
+            return {
+                type: this.type,
+                heading: this.confirmationHeading,
+                text: this.confirmationText,
+                agreementText: this.agreementText,
+                actionButtonText: this.actionButtonText,
+                cancelButtonText: this.cancelButtonText ?? this.texts.cancel,
+            };
+        },
+
         isDangerous() {
-            return this.type === "dangerous";
+            return this.shown.type === "dangerous";
         },
 
         isWarning() {
-            return this.type === "warning";
+            return this.shown.type === "warning";
         },
 
         // Условие булево: пустая строка agreementText, переданная в isDisabled,
         // стала бы для Vue true и выключила бы кнопку без галочки на экране.
         actionDisabled() {
-            return Boolean(this.agreementText) && !this.agreed;
+            return Boolean(this.shown.agreementText) && !this.agreed;
         },
 
         actionColor() {

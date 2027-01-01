@@ -423,3 +423,69 @@ describe('ConfirmationModal: галочка и слот', () => {
         expect(document.activeElement).toBe(wrapper.find('input[data-dialog-agreement]').element)
     })
 })
+
+// Страница часто собирает текст из выбранной записи и сбрасывает её вместе
+// с isOpen, а панель гаснет ещё 200 мс: сброшенный текст мелькнул бы в ней.
+describe('ConfirmationModal: вид закрывающейся модалки', () => {
+    const opened = {
+        isOpen: true,
+        type: 'dangerous',
+        confirmationHeading: 'Удаление группы',
+        confirmationText: 'Удалятся группа «Автокредит» и её 5 ордеров.',
+        actionButtonText: 'Удалить',
+        cancelButtonText: 'Не удалять',
+        agreementText: 'Подтверждаю',
+    }
+    const closed = {
+        isOpen: false,
+        type: 'warning',
+        confirmationHeading: '',
+        confirmationText: '',
+        actionButtonText: '',
+        cancelButtonText: null,
+        agreementText: null,
+    }
+
+    it('закрываясь, показывает то же, что показывала открытой', async () => {
+        const wrapper = mount(ConfirmationModal, { props: opened })
+        const panel = wrapper.get('[role="dialog"]')
+        const before = panel.element.innerHTML
+
+        await wrapper.setProps(closed)
+
+        expect(panel.element.innerHTML).toBe(before)
+    })
+
+    it('закрываясь, не меняет язык кнопки отмены', async () => {
+        const wrapper = mount(ConfirmationModal, { props: { isOpen: true, actionButtonText: 'Delete', lang: 'en' } })
+        await wrapper.setProps({ isOpen: false, lang: 'ru' })
+        expect(wrapper.text()).toContain('Cancel')
+
+        await wrapper.setProps({ isOpen: true })
+        expect(wrapper.text()).toContain('Отмена')
+    })
+
+    it('смонтированная закрытой показывает то, с чем её открыли', async () => {
+        const wrapper = mount(ConfirmationModal, { props: closed })
+        await wrapper.setProps({ confirmationText: opened.confirmationText })
+        await wrapper.setProps({ isOpen: true })
+
+        expect(wrapper.text()).toContain('Автокредит')
+    })
+
+    it('открытая снова показывает новые значения', async () => {
+        const wrapper = mount(ConfirmationModal, { props: opened })
+        await wrapper.setProps(closed)
+        await wrapper.setProps({ ...opened, confirmationText: 'Удалятся группа «Ипотека» и её 1 ордер.' })
+
+        expect(wrapper.text()).toContain('Ипотека')
+        expect(wrapper.text()).not.toContain('Автокредит')
+    })
+
+    it('открытая показывает изменение сразу', async () => {
+        const wrapper = mount(ConfirmationModal, { props: opened })
+        await wrapper.setProps({ confirmationText: 'Удалятся группа «Автокредит» и её 6 ордеров.' })
+
+        expect(wrapper.text()).toContain('её 6 ордеров')
+    })
+})
